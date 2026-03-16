@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Türkiye Suç Haritası</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Leaflet.heat -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <!-- Leaflet MarkerCluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── Uyarı Bandı ──────────────────────────────────────────────────────── -->
+<div id="disclaimer-bar">
+  ⚠️ Bu veriler yalnızca haber kaynaklarına dayanmaktadır. Resmi istatistik değildir. Karar vermek için tek kaynak olarak kullanmayın.
+</div>
+
+<!-- ── Ana Düzen ────────────────────────────────────────────────────────── -->
+<div id="layout">
+
+  <!-- Sol Panel -->
+  <aside id="sidebar">
+    <div id="brand">
+      <span class="brand-icon">🗺️</span>
+      <span class="brand-text">Suç Haritası TR</span>
+    </div>
+
+    <!-- Filtreler -->
+    <section class="panel-section">
+      <h3>Filtrele</h3>
+
+      <label>İl</label>
+      <select id="filter-province">
+        <option value="">Tüm Türkiye</option>
+      </select>
+
+      <label>İlçe</label>
+      <select id="filter-district" disabled>
+        <option value="">Tüm İlçeler</option>
+      </select>
+
+      <label>Suç Türü</label>
+      <select id="filter-crime-type">
+        <option value="">Tümü</option>
+      </select>
+
+      <label>Son Kaç Gün</label>
+      <select id="filter-days">
+        <option value="7">Son 7 gün</option>
+        <option value="30" selected>Son 30 gün</option>
+        <option value="90">Son 90 gün</option>
+        <option value="365">Son 1 yıl</option>
+      </select>
+
+      <button id="btn-apply">Uygula</button>
+    </section>
+
+    <!-- Görünüm -->
+    <section class="panel-section">
+      <h3>Görünüm</h3>
+      <div id="view-toggles">
+        <button class="view-btn active" data-view="heatmap">🌡️ Isı Haritası</button>
+        <button class="view-btn" data-view="markers">📍 Noktalar</button>
+      </div>
+    </section>
+
+    <!-- Özet İstatistik -->
+    <section class="panel-section" id="stats-section">
+      <h3>İstatistikler <span id="stats-period"></span></h3>
+      <div id="total-events">— olay</div>
+
+      <canvas id="type-chart" height="180"></canvas>
+    </section>
+
+    <!-- Son Olaylar -->
+    <section class="panel-section">
+      <h3>Son Haberler</h3>
+      <div id="recent-list">Yükleniyor…</div>
+    </section>
+
+    <!-- Bildir -->
+    <section class="panel-section">
+      <h3>Olay Bildir</h3>
+      <p class="hint">Bölgenizde yaşanan bir olayı bildirin.</p>
+      <select id="report-crime-type">
+        <option value="">Suç türü seçin…</option>
+      </select>
+      <input id="report-province" placeholder="İl" />
+      <input id="report-district" placeholder="İlçe" />
+      <textarea id="report-desc" rows="2" placeholder="Kısa açıklama…"></textarea>
+      <button id="btn-report">Gönder</button>
+      <div id="report-status"></div>
+    </section>
+  </aside>
+
+  <!-- Harita -->
+  <main id="map-container">
+    <div id="map"></div>
+    <div id="map-overlay-info" class="hidden">
+      <div id="overlay-content"></div>
+      <button id="overlay-close">✕</button>
+    </div>
+    <div id="loading-indicator" class="hidden">Veriler yükleniyor…</div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

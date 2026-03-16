@@ -1,118 +1,165 @@
 # CLAUDE.md
 
-Bu dosya, bu depo üzerinde çalışan yapay zeka asistanlarına (Claude ve diğerleri) rehberlik etmek amacıyla hazırlanmıştır.
+Bu dosya, bu depo üzerinde çalışan yapay zeka asistanlarına rehberlik etmek için hazırlanmıştır.
+
+---
 
 ## Depoya Genel Bakış
 
-**Depo:** yakupcemil021-svg/Deneme
-**Durum:** Yeni oluşturulmuş depo — henüz kaynak kod eklenmemiş.
-
-Bu depo tek bir dal ile başlatılmış olup ilk anlamlı commit'leri beklemektedir. Proje büyüdükçe bu dosyayı gerçek kod yapısını, araçları ve kuralları yansıtacak şekilde güncelleyin.
-
----
-
-## Mevcut Durum
-
-- Henüz kaynak dosya, yapılandırma dosyası veya dokümantasyon bulunmuyor
-- Paket yöneticisi, derleme sistemi veya test çerçevesi yapılandırılmamış
-- CI/CD hattı kurulmamış
-- Uzak origin yapılandırılmış ve `claude/add-claude-documentation-dMIMr` dalı takip ediliyor
+**Proje:** Türkiye Suç Haritası
+**Amaç:** Türk haber sitelerinin RSS beslemelerini gerçek zamanlı olarak tarayıp suç türüne ve konuma göre sınıflandıran, interaktif harita üzerinde görselleştiren bir web uygulaması.
+**Veri Kaynağı:** Haber RSS beslemeleri (resmi istatistik **değil**)
 
 ---
 
-## Git İş Akışı
+## Teknoloji Yığını
 
-### Dal İsimlendirme
-- Özellik dalları: `feature/<kısa-açıklama>`
-- Hata düzeltme dalları: `fix/<kısa-açıklama>`
-- Claude tarafından açılan dallar: `claude/<kısa-açıklama>-<oturum-id>`
+| Katman | Teknoloji |
+|---|---|
+| Backend API | Python 3.11+, FastAPI |
+| Veritabanı | SQLite (aiosqlite) — opsiyonel PostgreSQL |
+| ORM | SQLAlchemy 2.x (async) |
+| RSS Scraper | feedparser + httpx + BeautifulSoup4 |
+| NLP | Anahtar kelime tabanlı Türkçe sınıflandırıcı + rapidfuzz |
+| Zamanlayıcı | APScheduler |
+| Frontend | Vanilla JS + Leaflet.js + Chart.js |
 
-### Commit Mesajları
-Kısa ve emir kipinde commit mesajları kullanın:
+---
+
+## Proje Yapısı
+
 ```
-Kullanıcı kimlik doğrulama modülü eklendi
-Veri ayrıştırıcısındaki null hata düzeltildi
-README kurulum talimatlarıyla güncellendi
-```
-
-### Değişiklikleri Push Etme
-Her zaman takip bilgisiyle push edin:
-```bash
-git push -u origin <dal-adı>
+Deneme/
+├── backend/
+│   ├── app/
+│   │   ├── main.py               # FastAPI uygulaması + lifespan
+│   │   ├── config.py             # Pydantic ayarları (.env)
+│   │   ├── database.py           # SQLAlchemy engine + session
+│   │   ├── models.py             # ORM modelleri
+│   │   ├── schemas.py            # Pydantic şemaları
+│   │   ├── nlp/
+│   │   │   ├── crime_classifier.py   # Türkçe suç sınıflandırıcı
+│   │   │   ├── location_extractor.py # İl/ilçe/mahalle çıkarıcı
+│   │   │   └── deduplicator.py       # Haber tekrar tespiti
+│   │   ├── scraper/
+│   │   │   ├── sources.py        # Haber kaynağı tanımları
+│   │   │   ├── rss_reader.py     # Asenkron RSS okuyucu
+│   │   │   └── scheduler.py      # Ana scrape döngüsü
+│   │   └── api/
+│   │       ├── crimes.py         # Suç olayı endpoint'leri
+│   │       ├── stats.py          # İstatistik endpoint'leri
+│   │       └── locations.py      # İl/ilçe endpoint'leri
+│   ├── requirements.txt
+│   └── run.py                    # Geliştirme sunucusu
+├── frontend/
+│   ├── index.html                # Tek sayfalık uygulama
+│   ├── css/style.css             # Koyu tema arayüzü
+│   └── js/app.js                 # Harita + dashboard mantığı
+├── .env.example
+└── CLAUDE.md                     # Bu dosya
 ```
 
 ---
 
 ## Geliştirme Ortamı Kurulumu
 
-> **Not:** Henüz bir dil, çerçeve veya araç seti seçilmemiştir. Teknoloji yığını belirlendikten sonra bu bölümü güncelleyin.
-
-Tipik kurulum adımları buraya gelecek, örneğin:
 ```bash
-# Bağımlılıkları kur
-# npm install  /  pip install -r requirements.txt  /  vb.
+# 1. Bağımlılıkları kur
+cd backend
+pip install -r requirements.txt
 
-# Testleri çalıştır
-# npm test  /  pytest  /  vb.
+# 2. Ortam değişkenlerini ayarla
+cp ../.env.example ../.env
+# .env dosyasını düzenle (isteğe bağlı)
 
-# Geliştirme sunucusunu başlat
-# npm run dev  /  python main.py  /  vb.
+# 3. Sunucuyu başlat
+python run.py
+# → http://localhost:8000  (hem API hem frontend buradan)
+```
+
+Sunucu ilk çalıştığında:
+1. Veritabanı tablolarını otomatik oluşturur
+2. Haber kaynaklarını veritabanına yazar
+3. İlk RSS scrape'ini arka planda başlatır
+4. Her 30 dakikada bir yeni haber çeker
+
+---
+
+## API Endpoint'leri
+
+| Yöntem | Yol | Açıklama |
+|---|---|---|
+| GET | `/api/crimes/` | Filtreli olay listesi |
+| GET | `/api/crimes/heatmap` | Isı haritası noktaları |
+| GET | `/api/crimes/types` | Suç türü tanımları |
+| GET | `/api/crimes/recent` | Son haberler |
+| POST | `/api/crimes/report` | Kullanıcı bildirimi |
+| GET | `/api/stats/overview` | Türkiye geneli özet |
+| GET | `/api/stats/province/{il}` | İl istatistikleri |
+| GET | `/api/stats/district/{il}/{ilçe}` | İlçe istatistikleri |
+| GET | `/api/locations/provinces` | 81 il listesi |
+| GET | `/api/locations/districts/{il}` | İlçe listesi |
+| POST | `/api/scrape-now` | Manuel scrape tetikle |
+| GET | `/api/health` | Sağlık kontrolü |
+
+---
+
+## NLP Pipeline — Nasıl Çalışır
+
+```
+RSS Haberi
+    │
+    ▼
+crime_classifier.py
+    │  Başlık + içerikte anahtar kelime ara
+    │  12 suç kategorisi (cinayet, hırsızlık, uyuşturucu…)
+    │  Başlık eşleşmesi = 2x ağırlık
+    ▼
+location_extractor.py
+    │  81 il ismi regex ile ara
+    │  Bilinen ilçe listesiyle eşleştir
+    │  "X mahallesi" / "X semti" pattern'i
+    ▼
+deduplicator.py
+    │  Son 500 başlıkla token_sort_ratio karşılaştır
+    │  %82 benzerlik üzeri → kopya, atla
+    ▼
+Veritabanına Yaz (CrimeEvent)
 ```
 
 ---
 
-## Proje Yapısı
+## Önemli Kurallar (AI Asistanlar İçin)
 
-> **Not:** Kaynak dosyalar eklendikçe bu bölümü güncelleyin.
+### Kod Değişikliklerinde
+- NLP eşik değerlerini (`weight`, `DEDUP_SIMILARITY_THRESHOLD`) değiştirmeden önce etkisini test et
+- Yeni haber kaynağı eklemek için yalnızca `scraper/sources.py`'yi düzenle
+- Yeni suç kategorisi için yalnızca `nlp/crime_classifier.py`'deki `CRIME_PATTERNS` sözlüğüne ekle
+- Veritabanı şemasını değiştirirsen migration yaz (Alembic önerilir)
 
-```
-Deneme/
-├── CLAUDE.md          # Bu dosya
-└── (kaynak dosyalar henüz eklenmedi)
-```
+### Veri Güvenilirliği
+- Veriler haber kaynaklıdır; kullanıcıya her zaman bu uyarıyı göster
+- Resmi kaynak verisi gibi sunma
+- Kullanıcı bildirimlerini (`UserReport`) otomatik doğrulama; `verified=False` varsayılan
 
----
-
-## Yapay Zeka Asistanları İçin Kurallar
-
-### Değişiklik Yapmadan Önce
-1. Düzenlemeden önce ilgili mevcut dosyaları okuyun
-2. Yeni dosya eklemeden önce mevcut yapıyı anlayın
-3. Mümkün olduğunda yeni dosya oluşturmak yerine var olanı düzenleyin
-
-### Kod Kalitesi
-- Değişiklikleri minimal ve göreve odaklı tutun
-- Gereksiz soyutlama, yorum veya şablon kod eklemeyin
-- Güvenlik açıkları oluşturmayın (SQL enjeksiyonu, XSS, komut enjeksiyonu vb.)
-- Projede zaten kullanılan dil/çerçeve kurallarına uyun
-
-### Dosya Yönetimi
-- Spekülatif dosya oluşturmayın — yalnızca gerekeni oluşturun
-- Tek seferlik kullanım için yardımcı modüller veya kopya dosyalar oluşturmayın
-- Depoyu düzenli tutun: geçici veya test dosyalarını kullandıktan sonra silin
+### Güvenlik
+- API'ye rate limiting eklemeden üretime alma
+- `UserReport.description` alanında XSS riski — frontend'de her zaman `textContent` kullan, `innerHTML` değil
+- `.env` dosyasını asla commit etme; yalnızca `.env.example` commit'lenir
 
 ### Git İşlemleri
-- Mantıksal iş birimlerini ayrı ayrı commit edin
-- Her zaman görev bağlamında belirtilen dala push edin
-- Açık kullanıcı onayı olmadan zorla push (force-push) yapmayın veya paylaşılan geçmişi yeniden yazmayın
-- Doğrudan `main`/`master` dalına push etmeyin
-
-### Bu Dosyada Güncellenmesi Gerekenler
-Proje büyüdükçe aşağıdaki bölümleri güncelleyin:
-- **Depoya Genel Bakış** — projenin amacını açıklayın
-- **Geliştirme Ortamı Kurulumu** — gerçek kurulum/çalıştırma/test komutları
-- **Proje Yapısı** — gerçek dizin ağacı ve her bölümün ne işe yaradığı
-- **Kurallar** — dile özgü stil kılavuzları, lint kuralları, isimlendirme kuralları
-- **Test** — testlerin nasıl çalıştırıldığı, test dosyalarının nerede olduğu, kapsam gereksinimleri
-- **CI/CD** — hangi hatların var olduğu ve neleri kontrol ettiği
+- Her zaman `claude/add-claude-documentation-dMIMr` dalına push et
+- `main` dalına doğrudan push etme
 
 ---
 
-## İletişim ve Kaynaklar
+## Bilinen Kısıtlamalar
 
-- **Depo sahibi:** yakupcemil021-svg
-- **Uzak sunucu:** `http://local_proxy@127.0.0.1:43271/git/yakupcemil021-svg/Deneme`
+- Mahalle/sokak bazlı veri nadir; çoğu olay il koordinatlarında görünür
+- Küçük suçlar (kapkaç, gürültü) haberlere az yansır → veri eksik olabilir
+- Aynı olayın farklı sitedeki kopyaları %100 filtrelenemiyor (NLP limiti)
+- Resmi 911/polis veritabanı bağlantısı yok (Türkiye'de kapalı)
 
 ---
 
-*Son güncelleme: 16 Mart 2026. Bu dosyayı proje geliştikçe güncel tutun.*
+*Son güncelleme: 16 Mart 2026*
