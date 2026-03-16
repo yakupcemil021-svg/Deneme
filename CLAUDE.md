@@ -1,118 +1,118 @@
 # CLAUDE.md
 
-This file provides guidance to AI assistants (Claude and others) working with this repository.
+Bu dosya, bu depo üzerinde çalışan yapay zeka asistanlarına (Claude ve diğerleri) rehberlik etmek amacıyla hazırlanmıştır.
 
-## Repository Overview
+## Depoya Genel Bakış
 
-**Repository:** yakupcemil021-svg/Deneme
-**Status:** Fresh repository — no source code has been added yet.
+**Depo:** yakupcemil021-svg/Deneme
+**Durum:** Yeni oluşturulmuş depo — henüz kaynak kod eklenmemiş.
 
-This repository was initialized with a single branch and is awaiting its first meaningful commits. As the project evolves, update this file to reflect the actual codebase structure, tooling, and conventions.
-
----
-
-## Current State
-
-- No source files, configuration files, or documentation exist yet
-- No package manager, build system, or test framework has been configured
-- No CI/CD pipeline is set up
-- The remote origin is configured and the branch `claude/add-claude-documentation-dMIMr` tracks it
+Bu depo tek bir dal ile başlatılmış olup ilk anlamlı commit'leri beklemektedir. Proje büyüdükçe bu dosyayı gerçek kod yapısını, araçları ve kuralları yansıtacak şekilde güncelleyin.
 
 ---
 
-## Git Workflow
+## Mevcut Durum
 
-### Branch Naming
-- Feature branches: `feature/<short-description>`
-- Bug fixes: `fix/<short-description>`
-- Claude-initiated branches: `claude/<short-description>-<session-id>`
+- Henüz kaynak dosya, yapılandırma dosyası veya dokümantasyon bulunmuyor
+- Paket yöneticisi, derleme sistemi veya test çerçevesi yapılandırılmamış
+- CI/CD hattı kurulmamış
+- Uzak origin yapılandırılmış ve `claude/add-claude-documentation-dMIMr` dalı takip ediliyor
 
-### Commit Messages
-Use clear, imperative-style commit messages:
+---
+
+## Git İş Akışı
+
+### Dal İsimlendirme
+- Özellik dalları: `feature/<kısa-açıklama>`
+- Hata düzeltme dalları: `fix/<kısa-açıklama>`
+- Claude tarafından açılan dallar: `claude/<kısa-açıklama>-<oturum-id>`
+
+### Commit Mesajları
+Kısa ve emir kipinde commit mesajları kullanın:
 ```
-Add user authentication module
-Fix null pointer in data parser
-Update README with setup instructions
+Kullanıcı kimlik doğrulama modülü eklendi
+Veri ayrıştırıcısındaki null hata düzeltildi
+README kurulum talimatlarıyla güncellendi
 ```
 
-### Pushing Changes
-Always push with tracking:
+### Değişiklikleri Push Etme
+Her zaman takip bilgisiyle push edin:
 ```bash
-git push -u origin <branch-name>
+git push -u origin <dal-adı>
 ```
 
 ---
 
-## Development Setup
+## Geliştirme Ortamı Kurulumu
 
-> **Note:** No language, framework, or tooling has been chosen yet. Update this section once the stack is decided.
+> **Not:** Henüz bir dil, çerçeve veya araç seti seçilmemiştir. Teknoloji yığını belirlendikten sonra bu bölümü güncelleyin.
 
-Typical setup steps will go here, for example:
+Tipik kurulum adımları buraya gelecek, örneğin:
 ```bash
-# Install dependencies
-# npm install  /  pip install -r requirements.txt  /  etc.
+# Bağımlılıkları kur
+# npm install  /  pip install -r requirements.txt  /  vb.
 
-# Run tests
-# npm test  /  pytest  /  etc.
+# Testleri çalıştır
+# npm test  /  pytest  /  vb.
 
-# Start development server
-# npm run dev  /  python main.py  /  etc.
+# Geliştirme sunucusunu başlat
+# npm run dev  /  python main.py  /  vb.
 ```
 
 ---
 
-## Project Structure
+## Proje Yapısı
 
-> **Note:** Update this section as source files are added.
+> **Not:** Kaynak dosyalar eklendikçe bu bölümü güncelleyin.
 
 ```
 Deneme/
-├── CLAUDE.md          # This file
-└── (source files TBD)
+├── CLAUDE.md          # Bu dosya
+└── (kaynak dosyalar henüz eklenmedi)
 ```
 
 ---
 
-## Conventions for AI Assistants
+## Yapay Zeka Asistanları İçin Kurallar
 
-### Before Making Changes
-1. Read relevant existing files before editing them
-2. Understand the current structure before adding new files
-3. Prefer editing existing files over creating new ones when possible
+### Değişiklik Yapmadan Önce
+1. Düzenlemeden önce ilgili mevcut dosyaları okuyun
+2. Yeni dosya eklemeden önce mevcut yapıyı anlayın
+3. Mümkün olduğunda yeni dosya oluşturmak yerine var olanı düzenleyin
 
-### Code Quality
-- Keep changes minimal and focused on the task
-- Do not add unnecessary abstractions, comments, or boilerplate
-- Do not introduce security vulnerabilities (SQL injection, XSS, command injection, etc.)
-- Follow the language/framework conventions already in use in the project
+### Kod Kalitesi
+- Değişiklikleri minimal ve göreve odaklı tutun
+- Gereksiz soyutlama, yorum veya şablon kod eklemeyin
+- Güvenlik açıkları oluşturmayın (SQL enjeksiyonu, XSS, komut enjeksiyonu vb.)
+- Projede zaten kullanılan dil/çerçeve kurallarına uyun
 
-### File Management
-- Never create files speculatively — only create what is needed
-- Do not create duplicate utility files or helper modules for one-off use
-- Keep the repository tidy: remove temporary or test files after use
+### Dosya Yönetimi
+- Spekülatif dosya oluşturmayın — yalnızca gerekeni oluşturun
+- Tek seferlik kullanım için yardımcı modüller veya kopya dosyalar oluşturmayın
+- Depoyu düzenli tutun: geçici veya test dosyalarını kullandıktan sonra silin
 
-### Git Operations
-- Commit logical units of work separately
-- Always push to the branch specified in the task context
-- Never force-push or rewrite shared history without explicit user approval
-- Never push to `main`/`master` directly
+### Git İşlemleri
+- Mantıksal iş birimlerini ayrı ayrı commit edin
+- Her zaman görev bağlamında belirtilen dala push edin
+- Açık kullanıcı onayı olmadan zorla push (force-push) yapmayın veya paylaşılan geçmişi yeniden yazmayın
+- Doğrudan `main`/`master` dalına push etmeyin
 
-### What to Update in This File
-When the project grows, update the following sections:
-- **Repository Overview** — describe the project's purpose
-- **Development Setup** — actual install/run/test commands
-- **Project Structure** — real directory tree and what each part does
-- **Conventions** — language-specific style guides, linting rules, naming conventions
-- **Testing** — how to run tests, where test files live, coverage requirements
-- **CI/CD** — what pipelines exist and what they check
-
----
-
-## Contacts and Resources
-
-- **Repository owner:** yakupcemil021-svg
-- **Remote:** `http://local_proxy@127.0.0.1:43271/git/yakupcemil021-svg/Deneme`
+### Bu Dosyada Güncellenmesi Gerekenler
+Proje büyüdükçe aşağıdaki bölümleri güncelleyin:
+- **Depoya Genel Bakış** — projenin amacını açıklayın
+- **Geliştirme Ortamı Kurulumu** — gerçek kurulum/çalıştırma/test komutları
+- **Proje Yapısı** — gerçek dizin ağacı ve her bölümün ne işe yaradığı
+- **Kurallar** — dile özgü stil kılavuzları, lint kuralları, isimlendirme kuralları
+- **Test** — testlerin nasıl çalıştırıldığı, test dosyalarının nerede olduğu, kapsam gereksinimleri
+- **CI/CD** — hangi hatların var olduğu ve neleri kontrol ettiği
 
 ---
 
-*Last updated: 2026-03-16. Keep this file current as the project evolves.*
+## İletişim ve Kaynaklar
+
+- **Depo sahibi:** yakupcemil021-svg
+- **Uzak sunucu:** `http://local_proxy@127.0.0.1:43271/git/yakupcemil021-svg/Deneme`
+
+---
+
+*Son güncelleme: 16 Mart 2026. Bu dosyayı proje geliştikçe güncel tutun.*
