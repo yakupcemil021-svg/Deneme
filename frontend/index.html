@@ -2,8 +2,31 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Türkiye Suç Haritası</title>
+
+  <!-- ── PWA ──────────────────────────────────────────────────────────────── -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#4f8ef7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- iOS özel PWA etiketleri -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Suç Haritası" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="72x72"  href="/icons/icon-72.png" />
+  <link rel="apple-touch-icon" sizes="96x96"  href="/icons/icon-96.png" />
+  <link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/icons/icon-512.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+
+  <!-- SEO / Paylaşım -->
+  <meta name="description" content="Haber kaynaklı gerçek zamanlı Türkiye suç haritası. İl, ilçe ve suç türüne göre filtreleyin." />
 
   <!-- Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -119,5 +142,101 @@
 </div>
 
 <script src="js/app.js"></script>
+
+<!-- ── PWA Kurulum Butonu ──────────────────────────────────────────────── -->
+<div id="pwa-install-banner" style="display:none;
+  position:fixed; bottom:20px; right:16px; z-index:9999;
+  background:#1a1d27; border:1px solid #2d3150; border-radius:12px;
+  padding:14px 18px; box-shadow:0 8px 30px rgba(0,0,0,.6);
+  display:flex; align-items:center; gap:12px; max-width:300px;">
+  <img src="/icons/icon-72.png" width="40" height="40" style="border-radius:8px" alt="" />
+  <div style="flex:1">
+    <div style="font-weight:700;font-size:13px;color:#e0e3ef">Uygulamayı Yükle</div>
+    <div style="font-size:11px;color:#7b8299">Ana ekrana ekle, çevrimdışı çalış</div>
+  </div>
+  <button id="pwa-install-btn" style="
+    background:#4f8ef7;color:#fff;border:none;border-radius:8px;
+    padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;">
+    Yükle
+  </button>
+  <button id="pwa-dismiss-btn" style="
+    background:transparent;color:#7b8299;border:none;font-size:18px;cursor:pointer;padding:0 4px;">
+    ✕
+  </button>
+</div>
+
+<!-- ── iOS "Ana Ekrana Ekle" Rehberi ──────────────────────────────────── -->
+<div id="ios-install-hint" style="display:none;
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:9999;
+  background:#1a1d27; border:1px solid #2d3150; border-radius:12px;
+  padding:14px 18px; box-shadow:0 8px 30px rgba(0,0,0,.6);
+  text-align:center; width:280px;">
+  <div style="font-size:13px;color:#e0e3ef;margin-bottom:6px">
+    📲 <strong>Ana Ekrana Ekle</strong>
+  </div>
+  <div style="font-size:11px;color:#7b8299;line-height:1.6">
+    Tarayıcı menüsünden <strong style="color:#4f8ef7">Paylaş</strong> →
+    <strong style="color:#4f8ef7">Ana Ekrana Ekle</strong> seçin
+  </div>
+  <div style="font-size:22px;margin-top:6px">⬆️</div>
+  <button onclick="document.getElementById('ios-install-hint').style.display='none'"
+    style="margin-top:8px;background:#2d3150;color:#7b8299;border:none;
+    border-radius:6px;padding:5px 14px;font-size:11px;cursor:pointer;">
+    Tamam
+  </button>
+</div>
+
+<script>
+// ── Service Worker Kaydı ─────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW kayıtlı:', reg.scope))
+      .catch(err => console.warn('SW kaydı başarısız:', err));
+  });
+}
+
+// ── PWA Kurulum Prompt'u (Android/Chrome) ────────────────────────────────────
+let deferredPrompt = null;
+const installBanner = document.getElementById('pwa-install-banner');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Kullanıcı daha önce kapatmadıysa göster
+  if (!sessionStorage.getItem('pwa-dismissed')) {
+    installBanner.style.display = 'flex';
+  }
+});
+
+document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+  installBanner.style.display = 'none';
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log('PWA kurulum:', outcome);
+  deferredPrompt = null;
+});
+
+document.getElementById('pwa-dismiss-btn').addEventListener('click', () => {
+  installBanner.style.display = 'none';
+  sessionStorage.setItem('pwa-dismissed', '1');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.style.display = 'none';
+  deferredPrompt = null;
+});
+
+// ── iOS Kurulum Rehberi ───────────────────────────────────────────────────────
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.navigator.standalone === true;
+if (isIos && !isStandalone && !sessionStorage.getItem('ios-hint-shown')) {
+  setTimeout(() => {
+    document.getElementById('ios-install-hint').style.display = 'block';
+    sessionStorage.setItem('ios-hint-shown', '1');
+  }, 3000);
+}
+</script>
 </body>
 </html>

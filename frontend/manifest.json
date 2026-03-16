@@ -1,0 +1,64 @@
+{
+  "name": "Türkiye Suç Haritası",
+  "short_name": "Suç Haritası",
+  "description": "Haber kaynaklı gerçek zamanlı Türkiye suç istatistikleri",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1117",
+  "theme_color": "#4f8ef7",
+  "lang": "tr",
+  "categories": ["news", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tüm Türkiye",
+      "short_name": "Türkiye",
+      "url": "/?province=",
+      "description": "Türkiye geneli suç haritası"
+    },
+    {
+      "name": "Ankara",
+      "short_name": "Ankara",
+      "url": "/?province=Ankara",
+      "description": "Ankara suç haritası"
+    },
+    {
+      "name": "İstanbul",
+      "short_name": "İstanbul",
+      "url": "/?province=%C4%B0stanbul",
+      "description": "İstanbul suç haritası"
+    }
+  ]
+}
